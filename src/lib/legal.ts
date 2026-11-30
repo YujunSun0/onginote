@@ -39,7 +39,7 @@ export function businessReady(): boolean {
  * 로그인한 사용자의 app_metadata.consent_version 이 이것과 다르면 /welcome 으로 보낸다.
  */
 export const CONSENT_VERSION = "2026-11-12";
-export const POLICY_DATE = "2026년 11월 12일";
+export const POLICY_DATE = "2026년 11월 30일";
 
 /** 로그인 없이 볼 수 있는 문서 */
 export const LEGAL_PATHS = ["/privacy", "/terms", "/ai-notice"];

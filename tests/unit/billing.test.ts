@@ -57,23 +57,28 @@ describe("renewalOrderId: 갱신 결제 주문번호 (중복 결제 방지 잠�
     expect(ids.size).toBe(3);
   });
 
-  it("토스 주문번호 규칙 (영문·숫자·-_, 6~64자)", () => {
+  it("주문번호 규칙 (영문·숫자·-_, 6~64자)", () => {
     const id = renewalOrderId(user, period, 3);
     expect(id).toMatch(/^[A-Za-z0-9_-]{6,64}$/);
   });
 });
 
-describe("cardLabel: 화면에 보여 줄 카드 이름", () => {
-  it("카드사 + 앞 4자리", () => {
-    expect(cardLabel({ issuerCode: "31", number: "9410-12**-****-***1" })).toBe("BC카드 9410-****");
+describe("cardLabel: 화면에 보여 줄 결제 수단", () => {
+  it("카드 이름 + 앞 4자리", () => {
+    expect(cardLabel({ type: "PaymentMethodCard", card: { name: "BC", number: "9410-12**-****-***1" } })).toBe("BC카드 9410-****");
+    expect(cardLabel({ type: "PaymentMethodCard", card: { name: "삼성카드", number: "5555-55**-****-***5" } })).toBe("삼성카드 5555-****");
   });
-  it("모르는 카드사는 '카드'", () => {
-    expect(cardLabel({ issuerCode: "ZZ", number: "5555-55**-****-***5" })).toBe("카드 5555-****");
+  it("카드 이름이 없으면 '카드'", () => {
+    expect(cardLabel({ type: "PaymentMethodCard", card: { number: "5555-55**-****-***5" } })).toBe("카드 5555-****");
   });
   it("번호가 없으면 이름만", () => {
-    expect(cardLabel({ issuerCode: "51" })).toBe("삼성카드");
+    expect(cardLabel({ type: "PaymentMethodCard", card: { name: "현대카드" } })).toBe("현대카드");
   });
-  it("카드 정보가 없으면 null", () => {
+  it("간편결제는 결제사 이름", () => {
+    expect(cardLabel({ type: "PaymentMethodEasyPay", provider: "KAKAOPAY" })).toBe("카카오페이");
+    expect(cardLabel({ type: "PaymentMethodEasyPay" })).toBe("간편결제");
+  });
+  it("결제 수단 정보가 없으면 null", () => {
     expect(cardLabel(undefined)).toBeNull();
   });
 });

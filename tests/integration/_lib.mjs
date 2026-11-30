@@ -17,6 +17,8 @@ export const CONSENT_VERSION = readFileSync(new URL("../../src/lib/legal.ts", im
 )[1];
 
 /** 1x1 PNG (사진 상담용) */
+/** 결제 테스트용 구매자 정보 (KG이니시스 필수) */
+export const BUYER = { name: "테스트", phone: "010-1234-5678" };
 export const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
 export const results = { pass: 0, fail: 0, skip: 0, failed: [] };

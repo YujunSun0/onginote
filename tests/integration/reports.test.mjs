@@ -1,5 +1,5 @@
 // 연애 성향 리포트: 해금 조건, 결제 전 미리보기만 보이는지(API·DB 직접 조회 모두), 단건 결제 주문·승인 검증, 남의 리포트 접근.
-import { SKIP_AI, admin, check, makeUser, skip } from "./_lib.mjs";
+import { BUYER, SKIP_AI, admin, check, makeUser, skip } from "./_lib.mjs";
 
 const SAMPLE = {
   type: "checker",
@@ -81,38 +81,36 @@ export default async function testReports() {
     const hack = await A.sb.from("reports").update({ paid_at: new Date().toISOString() }).eq("id", reportId).select();
     check("사용자가 paid_at 을 못 바꿈", !!hack.error || (hack.data ?? []).length === 0);
     check("남의 리포트 404", (await Bu.api(`/api/reports/${reportId}`)).status === 404);
-    check("남의 리포트 결제 준비 404", [404, 503].includes((await Bu.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true })).status));
+    check("남의 리포트 결제 준비 404", [404, 503].includes((await Bu.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true, ...BUYER })).status));
 
     // ── 결제 준비
-    check("결제 동의 없으면 400", (await A.api(`/api/reports/${reportId}/checkout`, "POST", {})).status === 400);
-    const co = await A.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true });
+    check("결제 동의 없으면 400", (await A.api(`/api/reports/${reportId}/checkout`, "POST", BUYER)).status === 400);
+    check("구매자 정보 없으면 400", (await A.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true })).status === 400);
+    const co = await A.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true, ...BUYER });
     if (co.status === 503) {
-      skip("결제 준비·승인 (토스 키 없음)");
+      skip("결제 준비·확인 (포트원 키 없음)");
     } else {
-      check("결제 준비: 주문번호·금액", co.status === 200 && /^P-/.test(co.body.orderId ?? "") && co.body.amount === 4900, JSON.stringify(co.body).slice(0, 160));
-      check("결제 준비: 시크릿 키 안 내보냄", !JSON.stringify(co.body).includes("_sk_") && !JSON.stringify(co.body).includes("gsk"));
-      const orderId = co.body.orderId;
+      check("결제 준비: 주문번호·금액·채널", co.status === 200 && /^P-/.test(co.body.paymentId ?? "") && co.body.amount === 4900 && !!co.body.channelKey, JSON.stringify(co.body).slice(0, 160));
+      check("결제 준비: 시크릿 안 내보냄", !JSON.stringify(co.body).includes(process.env.PORTONE_API_SECRET ?? "@@none@@"));
+      const orderId = co.body.paymentId;
       const pay = async () => (await admin.from("payments").select("kind, status, amount, report_id").eq("order_id", orderId).single()).data;
       const p0 = await pay();
       check("주문은 pending 으로 저장", p0?.kind === "report" && p0.status === "pending" && p0.report_id === reportId, JSON.stringify(p0));
 
-      // 승인: 금액 바꿔치기, 남의 주문, 가짜 결제키
-      const mis = await A.api("/api/reports/confirm", "POST", { paymentKey: "fake", orderId, amount: 100 });
-      check("금액이 다르면 400", mis.status === 400 && mis.body.code === "AMOUNT_MISMATCH", JSON.stringify(mis.body));
-      check("남의 주문 승인 404", (await Bu.api("/api/reports/confirm", "POST", { paymentKey: "fake", orderId, amount: 4900 })).status === 404);
-      const fake = await A.api("/api/reports/confirm", "POST", { paymentKey: "fake-payment-key", orderId, amount: 4900 });
-      check("가짜 결제키: 토스가 거절 → 402, 열리지 않음", fake.status === 402 && (await get()).report?.paid === false, JSON.stringify(fake.body));
-      check("거절된 주문은 failed", (await pay())?.status === "failed");
-      check("끝난 주문으로 다시 승인 400", (await A.api("/api/reports/confirm", "POST", { paymentKey: "x", orderId, amount: 4900 })).status === 400);
+      // 확인: 남의 주문, 결제하지 않은 주문 (서버가 포트원에 조회해서 판단)
+      check("남의 주문 확인 404", (await Bu.api("/api/reports/confirm", "POST", { paymentId: orderId })).status === 404);
+      check("이상한 주문번호 400", (await A.api("/api/reports/confirm", "POST", { paymentId: "../x" })).status === 400);
+      const notPaid = await A.api("/api/reports/confirm", "POST", { paymentId: orderId });
+      check("결제창을 안 거친 주문: 열리지 않음", [402, 502].includes(notPaid.status) && (await get()).report?.paid === false, JSON.stringify(notPaid.body));
     }
 
-    // ── 결제된 것으로 표시하면 전체가 열림 (실제 결제는 토스 결제창이 필요해서 관리자로 표시)
+    // ── 결제된 것으로 표시하면 전체가 열림 (실제 결제는 결제창이 필요해서 관리자로 표시)
     const paidOrder = `P-test-${Date.now()}`;
     await admin.from("payments").insert({ user_id: A.id, order_id: paidOrder, kind: "report", status: "paid", amount: 4900, report_id: reportId, approved_at: new Date().toISOString() });
     await admin.from("reports").update({ paid_at: new Date().toISOString(), order_id: paidOrder }).eq("id", reportId);
     d = await get();
     check("결제 후: 전체 내용", d.report?.paid === true && Array.isArray(d.report.content.values) && typeof d.report.content.characterNote === "string");
-    const again = await A.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true });
+    const again = await A.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true, ...BUYER });
     check("이미 결제한 리포트 다시 결제 409", [409, 503].includes(again.status), JSON.stringify(again.body));
     const rc = await A.api(`/api/billing/receipt?order=${paidOrder}`);
     check("리포트 영수증: 상품 이름", rc.body?.orderName?.includes("연애 성향 리포트"), JSON.stringify(rc.body).slice(0, 120));

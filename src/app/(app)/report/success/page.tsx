@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { isUserCancel } from "@/lib/portone-client";
 import { reportBackHref } from "@/lib/report-back";
 
 export default function ReportSuccessPage() {
@@ -15,23 +16,26 @@ export default function ReportSuccessPage() {
   );
 }
 
-/** 결제창에서 돌아온 화면: 서버가 금액을 확인하고 승인한 뒤 리포트로 보낸다 */
+/** 결제창이 끝난 화면 (PC 는 창이 닫힌 뒤, 모바일은 리디렉션): 서버가 포트원에 결제를 조회해서 확인한 뒤 리포트로 보낸다 */
 function Finish() {
   const params = useSearchParams();
   const router = useRouter();
-  const paymentKey = params.get("paymentKey");
-  const orderId = params.get("orderId");
-  const amount = params.get("amount");
-  const [error, setError] = useState<string | null>(() => (paymentKey && orderId && amount ? null : "결제 정보가 없어요."));
+  const paymentId = params.get("paymentId");
+  const code = params.get("code");
+  const message = params.get("message");
+  const [error, setError] = useState<string | null>(() => {
+    if (code) return isUserCancel(code, message) ? "결제를 취소했어요." : (message ?? "결제하지 못했어요.");
+    return paymentId ? null : "결제 정보가 없어요.";
+  });
   const sent = useRef(false);
 
   useEffect(() => {
-    if (sent.current || !paymentKey || !orderId || !amount) return;
+    if (sent.current || !paymentId || code) return;
     sent.current = true;
     fetch("/api/reports/confirm", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ paymentKey, orderId, amount: Number(amount) }),
+      body: JSON.stringify({ paymentId }),
     })
       .then(async (r) => {
         const j = await r.json();
@@ -40,7 +44,7 @@ function Finish() {
       })
       .catch((e) => setError(e instanceof Error ? e.message : "결제를 확인하지 못했어요."));
     window.history.replaceState(null, "", "/report/success");
-  }, [paymentKey, orderId, amount, router]);
+  }, [paymentId, code, router]);
 
   if (!error) return <p className="text-sm text-muted">결제를 확인하는 중이에요. 창을 닫지 말아 주세요…</p>;
   return (

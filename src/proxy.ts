@@ -51,7 +51,8 @@ export async function proxy(request: NextRequest) {
     path.startsWith("/auth/") ||
     path === "/api/auth/signup" ||
     isLegal ||
-    path === "/api/billing/renew";
+    path === "/api/billing/renew" ||
+    path === "/api/portone/webhook"; // 포트원이 부른다 (서명으로 확인)
   // 처음 온 사람이 첫 주소로 오면 소개 화면을 보여 준다 (주소는 / 그대로).
   // 앱은 시작 주소를 /login 으로 두므로 소개 화면 없이 바로 로그인한다.
   if (!signedIn && path === "/") {

@@ -1,5 +1,5 @@
 // 관계 흐름 리포트: 사람별 해금, 결제 전 미리보기만, 3,900원 주문, 남의 사람·리포트 접근, 사람을 지우면 리포트도 지워지는지.
-import { SKIP_AI, admin, check, makeUser, skip } from "./_lib.mjs";
+import { BUYER, SKIP_AI, admin, check, makeUser, skip } from "./_lib.mjs";
 
 const SAMPLE = {
   headline: "서운함을 지나 다시 천천히 가까워지는 중",
@@ -97,16 +97,14 @@ export default async function testRelationship() {
     check("공개 키로 DB 직접 조회해도 못 읽음", !!direct.error || (direct.data ?? []).length === 0);
 
     // ── 결제 준비: 3,900원
-    const co = await A.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true });
-    check("남의 리포트 결제 준비 404", [404, 503].includes((await Bu.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true })).status));
+    const co = await A.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true, ...BUYER });
+    check("남의 리포트 결제 준비 404", [404, 503].includes((await Bu.api(`/api/reports/${reportId}/checkout`, "POST", { agreed: true, ...BUYER })).status));
     if (co.status === 503) {
-      skip("결제 준비 (토스 키 없음)");
+      skip("결제 준비 (포트원 키 없음)");
     } else {
       check("결제 준비: 3,900원, 관계 흐름 상품 이름", co.status === 200 && co.body.amount === 3900 && co.body.orderName?.includes("관계 흐름"), JSON.stringify(co.body).slice(0, 160));
-      const { data: p0 } = await admin.from("payments").select("amount, order_name, report_id").eq("order_id", co.body.orderId).single();
+      const { data: p0 } = await admin.from("payments").select("amount, order_name, report_id").eq("order_id", co.body.paymentId).single();
       check("주문: 금액·상품 이름 저장", p0?.amount === 3900 && p0.order_name?.includes("관계 흐름") && p0.report_id === reportId, JSON.stringify(p0));
-      const mis = await A.api("/api/reports/confirm", "POST", { paymentKey: "fake", orderId: co.body.orderId, amount: 4900 });
-      check("연애 성향 리포트 금액으로 승인 → 400", mis.status === 400 && mis.body.code === "AMOUNT_MISMATCH");
     }
 
     // ── 결제된 것으로 표시하면 전체가 열림

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { BusinessInfo } from "@/components/BusinessInfo";
+import { BuyerFields, useBuyer } from "@/components/BuyerFields";
+import { checkBuyer } from "@/lib/buyer";
+import { isUserCancel, openBillingKeyWindow } from "@/lib/portone-client";
 import { BackIcon } from "@/components/Icons";
 
 type SubStatus = "active" | "canceled" | "past_due";
@@ -129,10 +132,13 @@ function Join({ data }: { data: Billing }) {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [buyer, setBuyer] = useBuyer();
   const perDay = Math.round(data.price / 30 / 10) * 10;
   const { plus } = data.limits;
 
   async function start() {
+    const checked = checkBuyer(buyer);
+    if (!checked.ok) return setError(checked.error);
     if (!agreed) {
       setError("결제 동의에 체크해 주세요.");
       return;
@@ -143,22 +149,24 @@ function Join({ data }: { data: Billing }) {
       const res = await fetch("/api/billing/prepare", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agreed: true }),
+        body: JSON.stringify({ agreed: true, ...checked.buyer }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || "준비하지 못했어요.");
-      const { loadTossPayments } = await import("@tosspayments/tosspayments-sdk");
-      const toss = await loadTossPayments(j.clientKey);
-      const payment = toss.payment({ customerKey: j.customerKey });
-      await payment.requestBillingAuth({
-        method: "CARD",
-        successUrl: `${window.location.origin}/plus/success`,
-        failUrl: `${window.location.origin}/plus/fail`,
-        customerEmail: j.email ?? undefined,
+      const next = await openBillingKeyWindow({
+        storeId: j.storeId,
+        channelKey: j.channelKey,
+        issueId: j.issueId,
+        issueName: j.issueName,
+        amount: j.amount,
+        customer: { customerId: j.customerKey, fullName: checked.buyer.name, phoneNumber: checked.buyer.phone, email: j.email },
       });
+      // PC: 창이 닫혔다. 취소면 그대로 두고, 아니면 결과 화면에서 첫 달 결제
+      const q = next ? new URL(next, window.location.origin).searchParams : null;
+      if (q && isUserCancel(q.get("code"), q.get("message"))) return setBusy(false);
+      if (next) window.location.assign(next);
     } catch (e) {
-      const code = (e as { code?: string })?.code;
-      if (code !== "USER_CANCEL") setError(e instanceof Error ? e.message : "카드 등록 창을 열지 못했어요.");
+      setError(e instanceof Error ? e.message : "카드 등록 창을 열지 못했어요.");
       setBusy(false);
     }
   }
@@ -240,12 +248,15 @@ function Join({ data }: { data: Billing }) {
           청약철회가 제한돼요.
         </li>
         <li>미성년자가 법정대리인 동의 없이 결제했다면 본인이나 법정대리인이 취소할 수 있어요.</li>
-        <li>결제는 토스페이먼츠가 처리하고, 카드 번호는 온기노트에 저장되지 않아요.</li>
+        <li>결제는 포트원·KG이니시스가 처리하고, 카드 번호는 온기노트에 저장되지 않아요.</li>
       </ul>
       <BusinessInfo className="pt-4 text-center" />
 
       {/* 아래 고정: 동의 + 결제 버튼 (PC 에서는 본문 아래에 둔다) */}
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white/95 px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:mt-6 lg:rounded-3xl lg:border lg:px-5 lg:py-4">
+        <div className="pb-2.5">
+          <BuyerFields buyer={buyer} onChange={(b) => { setBuyer(b); setError(null); }} />
+        </div>
         <label className="flex cursor-pointer items-start gap-2 pb-2.5 text-xs text-ink-soft">
           <input
             type="checkbox"
@@ -257,7 +268,7 @@ function Join({ data }: { data: Billing }) {
             className="mt-px h-4 w-4 shrink-0 accent-[var(--color-accent)]"
           />
           <span>
-            위 내용을 확인했고, 매달 {won(data.price)} 자동 결제와 결제 정보 처리(토스페이먼츠 위탁)에 동의해요{" "}
+            위 내용을 확인했고, 매달 {won(data.price)} 자동 결제와 결제 정보 처리(포트원·KG이니시스 위탁)에 동의해요{" "}
             <b className="text-accent">(필수)</b> ·{" "}
             <Link href="/terms" target="_blank" className="underline">
               이용약관
