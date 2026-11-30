@@ -48,12 +48,7 @@ export default async function testSignup() {
     const { data: list0 } = await admin.auth.admin.listUsers({ perPage: 1000 });
     check("막힌 이메일로는 계정이 안 생김", !list0.users.some((u) => u.email === BLOCKED));
 
-    // ── 가입 신청: Supabase 는 example.com 주소를 받지 않아서 안내 문구만 본다
-    const made = await post({ email: EMAIL.toUpperCase(), password: PASSWORD, next: "/people" });
-    // 짧은 시간에 여러 번 돌리면 Supabase 가입 횟수 제한(429)에 걸린다. 그때도 안내 문구가 나가야 한다
-    if (made.status === 429) check("가입 횟수 제한은 429 와 안내", /요청이 너무 많아요/.test(made.body.error ?? ""), made.body.error);
-    else check("받지 않는 주소는 400 과 안내", made.status === 400 && /가입할 수 없어요/.test(made.body.error ?? ""), `${made.status} ${made.body.error}`);
-
+    // ── 가입 신청 자체는 부르지 않는다: 메일 서버가 설정돼 있으면 없는 주소로 진짜 메일을 보내서 반송이 쌓인다
     // 가입 신청과 같은 상태(인증 전 계정 + 인증 링크)를 메일 없이 만든다
     const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "signup", email: EMAIL, password: PASSWORD });
     if (linkErr) throw linkErr;
@@ -91,8 +86,10 @@ export default async function testSignup() {
     check("모르는 type 거절", (badType.headers.get("location") ?? "").includes("error=confirm"));
 
     // ── 로그인 화면이 로그인 없이 열린다
-    const page = await fetch(`${B}/login`);
-    check("로그인 화면 200", page.status === 200);
+    for (const path of ["/login", "/login/email", "/signup", "/login/forgot"]) {
+      const page = await fetch(`${B}${path}`, { redirect: "manual" });
+      check(`${path} 로그인 없이 열림`, page.status === 200, page.status);
+    }
 
   } finally {
     await admin.from("withdrawn_emails").delete().eq("email_hash", blockedHash);

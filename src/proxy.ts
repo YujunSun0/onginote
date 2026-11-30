@@ -38,8 +38,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isLegal = LEGAL_PATHS.includes(path);
   // /api/billing/renew 는 스케줄러가 부른다 (로그인 대신 CRON_SECRET 으로 확인)
+  // 로그인·이메일 로그인·회원가입·비밀번호 찾기 화면
+  const isAuthPage = path === "/login" || path === "/login/email" || path === "/login/forgot" || path === "/signup";
   const isPublic =
-    path === "/login" ||
+    isAuthPage ||
     path === "/landing" ||
     path === "/robots.txt" ||
     path === "/sitemap.xml" ||
@@ -66,7 +68,7 @@ export async function proxy(request: NextRequest) {
     url.search = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return redirectWithCookies(url, response);
   }
-  if (signedIn && path === "/login") {
+  if (signedIn && isAuthPage) {
     return redirectWithCookies(new URL("/", request.url), response);
   }
 

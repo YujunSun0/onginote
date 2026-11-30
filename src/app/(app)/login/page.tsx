@@ -22,7 +22,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
 
         {/* 주소의 ?next=, 안내 문구는 요청 때만 알 수 있어서 이 부분만 나중에 채운다 */}
-        <Suspense fallback={<div className="min-h-[400px]" />}>
+        <Suspense fallback={<div className="min-h-[200px]" />}>
           <LoginBody searchParams={searchParams} />
         </Suspense>
 
