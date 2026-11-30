@@ -1,8 +1,8 @@
 /** 약관·처리방침에 쓰는 운영 정보. 바뀌면 여기만 고친다. */
 export const OPERATOR = {
   service: "온기노트",
-  name: "온기노트 (개인 운영)",
-  privacyOfficer: "온기노트 운영자",
+  name: "온기노트 (대표 선유준)",
+  privacyOfficer: "선유준 (대표)",
   email: "yujunsun0@gmail.com",
 };
 
@@ -11,12 +11,16 @@ export const OPERATOR = {
  * 사업자등록과 통신판매업 신고를 마치면 채운다. 하나라도 비어 있으면 실제(live) 결제를 막는다.
  */
 export const BUSINESS: Record<"name" | "ceo" | "regNo" | "mailOrderNo" | "address" | "phone", string | null> = {
-  name: null, // 상호
-  ceo: null, // 대표자
-  regNo: null, // 사업자등록번호
-  mailOrderNo: null, // 통신판매업 신고번호 (면제 대상이면 "면제" 등 사유를 적는다)
-  address: null, // 사업장 주소
-  phone: null, // 고객센터 전화
+  name: "온기노트", // 상호
+  ceo: "선유준", // 대표자
+  regNo: "870-38-01643", // 사업자등록번호
+  mailOrderNo: null, // 통신판매업 신고번호 (신고 전이면 null → "신고 진행 중"으로 보이고 실제 결제는 막힌다)
+  address: null, // 사업장 주소 (TODO: 시·구까지 포함한 전체 주소 확인 필요)
+  phone: "010-8579-6705", // 고객센터 전화
+};
+/** 비어 있는 칸에 보여 줄 말 */
+export const BUSINESS_PENDING: Partial<Record<keyof typeof BUSINESS, string>> = {
+  mailOrderNo: "신고 진행 중",
 };
 export const BUSINESS_LABELS: Record<keyof typeof BUSINESS, string> = {
   name: "상호",

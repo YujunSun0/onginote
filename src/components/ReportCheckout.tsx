@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { rememberReportBack } from "@/lib/report-back";
+import { BusinessInfo } from "./BusinessInfo";
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
@@ -114,6 +115,7 @@ export function ReportCheckout({
           {busy ? "결제창을 여는 중…" : `${won(price)}으로 전체 보기`}
         </button>
         <p className="pt-1.5 text-center text-[11px] text-muted">결제는 토스페이먼츠가 처리하고, 카드 번호는 온기노트에 저장되지 않아요.</p>
+        <BusinessInfo className="pt-4 text-center" />
       </section>
     </>
   );
