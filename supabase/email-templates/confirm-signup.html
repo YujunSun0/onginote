@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>온기노트 가입 인증</title>
+</head>
+<body style="margin:0;padding:0;background:#fff8f1;">
+<!-- 받은편지함 목록에 보이는 미리보기 문장 -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">버튼 하나만 누르면 가입이 끝나요.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff8f1;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+        <tr>
+          <td align="center" style="padding-bottom:20px;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:22px;font-weight:800;color:#a63d14;letter-spacing:-0.3px;">
+            온기노트
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#ffffff;border:1px solid #f2e2d5;border-radius:24px;padding:36px 28px;word-break:keep-all;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center">
+                  <img src="https://onginote.vercel.app/characters/mongle.png" width="88" height="88" alt="" style="display:block;width:88px;height:88px;border:0;border-radius:44px;background:#ffe7d6;">
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding-top:20px;font-size:22px;line-height:1.4;font-weight:800;color:#2b1a12;">
+                  반가워요!<br>가입을 마무리해 주세요
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding-top:12px;font-size:15px;line-height:1.7;color:#4a3a31;">
+                  온기노트에 가입해 줘서 고마워요.<br>아래 버튼을 누르면 이메일 인증이 끝나고<br>바로 캐릭터들과 이야기할 수 있어요.
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding-top:28px;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td align="center" bgcolor="#c4491b" style="border-radius:16px;">
+                        <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=signup&amp;next=/" target="_blank" style="display:inline-block;padding:16px 40px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:16px;">가입 인증하기</a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding-top:20px;font-size:13px;line-height:1.6;color:#74645a;">
+                  링크는 1시간 동안만 쓸 수 있어요. 지났다면 로그인 화면에서 인증 메일을 다시 받아 주세요.<br>가입한 적이 없다면 이 메일은 무시해도 괜찮아요.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 8px 0;word-break:keep-all;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:12px;line-height:1.6;color:#74645a;">
+            버튼이 눌리지 않으면 아래 주소를 복사해 브라우저에 붙여 넣어 주세요.<br>
+            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=signup&amp;next=/" style="color:#a63d14;word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=signup&amp;next=/</a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:28px 8px 0;word-break:keep-all;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:12px;line-height:1.6;color:#a2948a;">
+            이 메일은 발신 전용이에요. 문의: <a href="mailto:yujunsun0@gmail.com" style="color:#74645a;">yujunsun0@gmail.com</a><br>
+            © 온기노트
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

@@ -99,9 +99,10 @@ Node.js 20 이상, Claude API 키, Supabase 프로젝트가 필요합니다.
 6. **이메일 회원가입** (Authentication → Sign In / Providers → Email)
    - Email 을 켜고 **Confirm email** 을 켭니다. 비밀번호 최소 길이는 8로 둡니다 (앱도 영문·숫자 8자 이상을 요구합니다).
    - **메일 서버(SMTP)**: Supabase 기본 메일은 시간당 몇 통만, 그리고 팀원 주소로만 보냅니다. 실제 사용자에게 인증 메일을 보내려면 Authentication → Emails → SMTP Settings 에 메일 서버를 넣어야 합니다 (Gmail 앱 비밀번호, Resend 등).
-   - **메일 템플릿**: 링크가 다른 기기·브라우저에서도 열리도록 Authentication → Emails → Templates 에서 링크를 `/auth/confirm` 으로 바꿉니다.
-     - Confirm signup: `<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/">가입 인증하기</a>`
-     - Reset password: `<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery">새 비밀번호 정하기</a>`
+   - **메일 템플릿**: Authentication → Emails → Templates 에서 `supabase/email-templates/` 의 파일 내용을 통째로 붙여 넣습니다. 링크가 `/auth/confirm?token_hash=...` 라서 다른 기기·브라우저에서 열어도 인증됩니다.
+     - Confirm signup ← `confirm-signup.html` (제목: `[온기노트] 가입 인증을 마무리해 주세요`)
+     - Reset password ← `reset-password.html` (제목: `[온기노트] 비밀번호 재설정 안내`)
+     - 메일 속 캐릭터 이미지는 배포 주소(`https://onginote.vercel.app/characters/...`)에서 불러옵니다. 주소가 바뀌면 같이 바꿉니다.
    - 가입 신청은 `/api/auth/signup` 이 받습니다. 탈퇴 후 재가입 제한을 계정을 만들기 전에 확인합니다. 로그인과 비밀번호 찾기는 브라우저에서 Supabase 로 바로 합니다.
 7. 예전 `data/db.json` 데이터가 있으면 앱에 한 번 로그인한 뒤 옮깁니다.
    ```bash
