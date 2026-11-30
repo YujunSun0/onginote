@@ -15,7 +15,7 @@ export const BUSINESS: Record<"name" | "ceo" | "regNo" | "mailOrderNo" | "addres
   ceo: "선유준", // 대표자
   regNo: "870-38-01643", // 사업자등록번호
   mailOrderNo: null, // 통신판매업 신고번호 (신고 전이면 null → "신고 진행 중"으로 보이고 실제 결제는 막힌다)
-  address: null, // 사업장 주소 (TODO: 시·구까지 포함한 전체 주소 확인 필요)
+  address: "인천광역시 부평구 일신로13번길 9-5", // 사업장 주소
   phone: "010-8579-6705", // 고객센터 전화
 };
 /** 비어 있는 칸에 보여 줄 말 */
