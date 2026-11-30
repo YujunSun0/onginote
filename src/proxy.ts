@@ -47,6 +47,7 @@ export async function proxy(request: NextRequest) {
     path === "/sw.js" ||
     path === "/offline.html" ||
     path.startsWith("/auth/") ||
+    path === "/api/auth/signup" ||
     isLegal ||
     path === "/api/billing/renew";
   // 처음 온 사람이 첫 주소로 오면 소개 화면을 보여 준다 (주소는 / 그대로).

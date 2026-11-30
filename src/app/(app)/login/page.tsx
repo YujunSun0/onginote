@@ -22,7 +22,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
 
         {/* 주소의 ?next=, 안내 문구는 요청 때만 알 수 있어서 이 부분만 나중에 채운다 */}
-        <Suspense fallback={<div className="min-h-[136px]" />}>
+        <Suspense fallback={<div className="min-h-[400px]" />}>
           <LoginBody searchParams={searchParams} />
         </Suspense>
 
@@ -86,6 +86,8 @@ function loginNotice(sp: Record<string, string | string[] | undefined>): Notice 
       ],
     };
   }
+  if (sp.error === "confirm")
+    return { tone: "error", lines: ["메일 링크가 만료됐거나 이미 사용됐어요.", "다시 로그인하거나, 비밀번호 찾기로 새 메일을 받아 주세요."] };
   if (sp.error === "auth") return { tone: "error", lines: ["로그인하지 못했어요. 다시 시도해 주세요."] };
   return null;
 }

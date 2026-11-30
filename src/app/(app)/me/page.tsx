@@ -26,7 +26,7 @@ interface Me {
   };
 }
 
-const PROVIDER_LABEL: Record<string, string> = { kakao: "카카오", google: "구글" };
+const PROVIDER_LABEL: Record<string, string> = { kakao: "카카오", google: "구글", email: "이메일" };
 const NICKNAME_MAX = 20;
 
 function dateLabel(iso: string | null) {
@@ -297,7 +297,14 @@ function ProfileCard({ me, onSaved }: { me: Me; onSaved: (nickname: string) => v
         <dt className="text-muted">이메일</dt>
         <dd className="truncate">{me.email}</dd>
         <dt className="text-muted">로그인</dt>
-        <dd>{(me.provider && PROVIDER_LABEL[me.provider]) ?? me.provider}</dd>
+        <dd>
+          {(me.provider && PROVIDER_LABEL[me.provider]) ?? me.provider}
+          {me.provider === "email" && (
+            <Link href="/reset-password" className="ml-2 text-accent-text underline underline-offset-2">
+              비밀번호 바꾸기
+            </Link>
+          )}
+        </dd>
         <dt className="text-muted">가입일</dt>
         <dd>{dateLabel(me.joinedAt)}</dd>
       </dl>

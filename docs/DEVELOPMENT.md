@@ -96,7 +96,14 @@ Node.js 20 이상, Claude API 키, Supabase 프로젝트가 필요합니다.
 5. Authentication → Sign In / Providers에서 Google과 Kakao를 켭니다. 두 곳 모두 콜백 주소는 Supabase 화면에 나오는 `https://<프로젝트>.supabase.co/auth/v1/callback`을 씁니다.
    - **Google**: Google Cloud Console → API 및 서비스 → 사용자 인증 정보에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만들고, 승인된 리디렉션 URI에 위 콜백 주소를 넣습니다. 클라이언트 ID와 보안 비밀을 Supabase에 붙여넣습니다.
    - **Kakao**: https://developers.kakao.com 에서 앱을 만들고 카카오 로그인을 켭니다. Redirect URI에 위 콜백 주소를 넣습니다. 동의항목에서 닉네임, 프로필 사진, 카카오계정(이메일)을 켭니다. 이메일 동의항목은 비즈 앱에서만 켤 수 있어서, 앱 설정에서 개인 개발자 비즈 앱으로 전환해야 합니다. REST API 키를 Client ID로, 보안 메뉴의 Client Secret 코드를 Client Secret으로 Supabase에 붙여넣습니다.
-6. 예전 `data/db.json` 데이터가 있으면 앱에 한 번 로그인한 뒤 옮깁니다.
+6. **이메일 회원가입** (Authentication → Sign In / Providers → Email)
+   - Email 을 켜고 **Confirm email** 을 켭니다. 비밀번호 최소 길이는 8로 둡니다 (앱도 영문·숫자 8자 이상을 요구합니다).
+   - **메일 서버(SMTP)**: Supabase 기본 메일은 시간당 몇 통만, 그리고 팀원 주소로만 보냅니다. 실제 사용자에게 인증 메일을 보내려면 Authentication → Emails → SMTP Settings 에 메일 서버를 넣어야 합니다 (Gmail 앱 비밀번호, Resend 등).
+   - **메일 템플릿**: 링크가 다른 기기·브라우저에서도 열리도록 Authentication → Emails → Templates 에서 링크를 `/auth/confirm` 으로 바꿉니다.
+     - Confirm signup: `<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/">가입 인증하기</a>`
+     - Reset password: `<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery">새 비밀번호 정하기</a>`
+   - 가입 신청은 `/api/auth/signup` 이 받습니다. 탈퇴 후 재가입 제한을 계정을 만들기 전에 확인합니다. 로그인과 비밀번호 찾기는 브라우저에서 Supabase 로 바로 합니다.
+7. 예전 `data/db.json` 데이터가 있으면 앱에 한 번 로그인한 뒤 옮깁니다.
    ```bash
    node --env-file=.env.local scripts/import-db-json.mjs <로그인한 이메일> --dry-run   # 옮길 내용 확인
    node --env-file=.env.local scripts/import-db-json.mjs <로그인한 이메일>
